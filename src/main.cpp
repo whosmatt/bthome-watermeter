@@ -1,40 +1,38 @@
+#include "bluetooth.h"
+#include "config.h"
+#include "esp_attr.h"
 #include "esp_log.h"
 #include "esp_sleep.h"
-#include <stdio.h>
+#include "pulse_counter.h"
 
-#include "bluetooth.h"
-#include "ulp.h"
+#include <cinttypes>
 
-// app_main must link to C code
-#ifdef __cplusplus
-extern "C"
+static const char *TAG = "main";
+
+// Survives deep sleep, resets to zero on power loss. Home Assistant
+// absorbs counter resets via its total_increasing handling.
+static RTC_DATA_ATTR uint64_t s_total_pulses = 0;
+
+extern "C" void app_main(void)
 {
-#endif
-    void app_main(void);
+    esp_sleep_wakeup_cause_t const cause = esp_sleep_get_wakeup_cause();
+    if (cause != ESP_SLEEP_WAKEUP_ULP && cause != ESP_SLEEP_WAKEUP_TIMER)
+    {
+        ESP_LOGI(TAG, "Cold boot");
+        pulse_counter_start();
+    }
 
-#ifdef __cplusplus
-}
-#endif
+    s_total_pulses += pulse_counter_collect();
+    uint64_t const total_ml = s_total_pulses * 1000ULL / config::PULSES_PER_LITER;
+    ESP_LOGI(TAG, "Wakeup cause %d, total %" PRIu64 " pulses, %" PRIu64 " ml",
+             cause, s_total_pulses, total_ml);
 
-void app_main(void)
-{
-    ESP_LOGI("main", "Starting up");
     ble_init();
-    esp_sleep_wakeup_cause_t cause = esp_sleep_get_wakeup_cause();
-    if (cause != ESP_SLEEP_WAKEUP_ULP)
-    {
-        ESP_LOGI("main", "Not ULP wakeup, initializing ULP");
-        init_ulp_program();
-    }
-    else
-    {
-        ESP_LOGI("main", "ULP wakeup, saving pulse count");
-    }
-    uint32_t pulse_count = update_pulse_count();
-    ble_advert(pulse_count);
-
-    ESP_LOGI("main", "Entering deep sleep\n\n");
+    ble_advertise_volume(total_ml);
     ble_deinit();
+
+    ESP_LOGI(TAG, "Entering deep sleep");
     ESP_ERROR_CHECK(esp_sleep_enable_ulp_wakeup());
+    ESP_ERROR_CHECK(esp_sleep_enable_timer_wakeup(config::REPORT_INTERVAL_US));
     esp_deep_sleep_start();
 }

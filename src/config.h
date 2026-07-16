@@ -1,0 +1,44 @@
+#ifndef _CONFIG_H_
+#define _CONFIG_H_
+
+#include "driver/gpio.h"
+
+#include <cstdint>
+
+namespace config
+{
+
+    // Temporary: onboard button of the FireBeetle 2 ESP32-E for testing.
+    // The YF-B2 sensor goes on GPIO_NUM_4 (must be an RTC IO).
+    constexpr gpio_num_t PULSE_GPIO = GPIO_NUM_27;
+
+    // YF-B2 datasheet: F = 11 * Q (Hz, L/min), i.e. 660 pulses per litre.
+    // Adjust after calibration.
+    constexpr uint32_t PULSES_PER_LITER = 660;
+    constexpr uint32_t EDGES_PER_LITER = 2 * PULSES_PER_LITER;
+
+    // 1 ms sampling captures the sensor's maximum output of ~275 Hz.
+    constexpr uint32_t ULP_SAMPLE_PERIOD_US = 1000;
+
+    // Extra consistent samples required per edge. 0 suits the hall sensor's
+    // clean output; raise for bouncy mechanical contacts.
+    constexpr uint32_t ULP_DEBOUNCE_SAMPLES = 0;
+
+    // Interval of the periodic report, which also serves as the
+    // availability heartbeat for Home Assistant.
+    constexpr uint64_t REPORT_INTERVAL_US = 15ULL * 60 * 1000 * 1000;
+
+    // Additionally report each time this volume has been counted.
+    // 0 disables volume triggered reports.
+    constexpr uint32_t REPORT_VOLUME_ML = 0;
+
+    // Wake the CPU before the 16 bit ULP edge counter wraps.
+    constexpr uint32_t ULP_EDGE_OVERFLOW_GUARD = 60000;
+
+    constexpr uint32_t ADVERTISE_DURATION_MS = 1500;
+
+    constexpr const char *DEVICE_NAME = "Watermeter";
+
+}
+
+#endif

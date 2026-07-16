@@ -17,7 +17,7 @@ set(ulp_s_sources "../ulp/pulse_cnt.S" "../ulp/wake_up.S")
 #
 # 3. List all the component source files which include automatically
 #    generated ULP export file, ${ulp_app_name}.h:
-set(ulp_exp_dep_srcs "ulp.cpp")
+set(ulp_exp_dep_srcs "pulse_counter.cpp")
 #
 # 4. Call function to build ULP binary and embed in project using the argument
 #    values above.
