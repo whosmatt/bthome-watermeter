@@ -21,6 +21,9 @@ CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y
 CONFIG_BOOTLOADER_LOG_LEVEL=2
 CONFIG_BOOTLOADER_SKIP_VALIDATE_IN_DEEP_SLEEP=y
 
+# 80 MHz is the minimum for the BT controller and enough for this workload
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_80=y
+
 # Silence app logs for production. After changing, delete the generated
 # sdkconfig so it is recreated from these defaults.
 # CONFIG_LOG_DEFAULT_LEVEL_WARN=y
