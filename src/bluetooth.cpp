@@ -6,6 +6,8 @@
 #include "esp_gatt_defs.h"
 #include "esp_gattc_api.h"
 #include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "nvs_flash.h"
 
 #include <cstdint>
@@ -84,12 +86,9 @@ void ble_advert(uint32_t pulseCount)
     // Begin advertising
     ESP_ERROR_CHECK(esp_ble_gap_start_advertising(&ble_adv_params));
 
-    // Wait 1500ms for a few advertisement to go out
-    // The minimum time is 1s, the maximum time is 1.28s, so waiting
-    // 320ms beyond that
-    float delay_s = 15 / portTICK_PERIOD_MS;
-    ESP_LOGI("ble", "Waiting %f for advertisements to go out", delay_s);
-    sleep(delay_s);
+    // Wait 1500ms for a few advertisements to go out
+    ESP_LOGI("ble", "Waiting 1500 ms for advertisements to go out");
+    vTaskDelay(pdMS_TO_TICKS(1500));
 
     // Stop advertising data
     ESP_ERROR_CHECK(esp_ble_gap_stop_advertising());
