@@ -8,9 +8,8 @@
 namespace config
 {
 
-    // Temporary: onboard button of the FireBeetle 2 ESP32-E for testing.
     // The YF-B2 sensor goes on GPIO_NUM_4 (must be an RTC IO).
-    constexpr gpio_num_t PULSE_GPIO = GPIO_NUM_27;
+    constexpr gpio_num_t PULSE_GPIO = GPIO_NUM_4;
 
     // YF-B2 datasheet: F = 11 * Q (Hz, L/min), i.e. 660 pulses per litre.
     // Adjust after calibration.
@@ -30,12 +29,13 @@ namespace config
 
     // Additionally report each time this volume has been counted.
     // 0 disables volume triggered reports.
-    constexpr uint32_t REPORT_VOLUME_ML = 0;
+    constexpr uint32_t REPORT_VOLUME_ML = 1000;
 
     // Wake the CPU before the 16 bit ULP edge counter wraps.
     constexpr uint32_t ULP_EDGE_OVERFLOW_GUARD = 60000;
 
-    constexpr uint32_t ADVERTISE_DURATION_MS = 1500;
+    // BLE advertising duration in milliseconds. 1500 is a safe starting value, decrease if your receiver window and duty cycle allow.
+    constexpr uint32_t ADVERTISE_DURATION_MS = 300;
 
     constexpr const char *DEVICE_NAME = "Watermeter";
 
