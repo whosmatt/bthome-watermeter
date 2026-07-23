@@ -10,13 +10,16 @@ ESP32-E. Forked from [lipov3cz3k/bthome-watermeter](https://github.com/lipov3cz3
 
 ## How it works
 
-1. The ULP FSM samples the sensor GPIO every 1 ms in deep sleep and counts signal edges.
-2. The main CPU wakes every 15 minutes, adds the counted edges to a running total in
-   RTC memory, broadcasts the volume for 1.5 s and goes back to sleep. The periodic
-   report doubles as the availability heartbeat for Home Assistant.
-3. The ULP additionally wakes the CPU before its 16 bit edge counter could overflow
-   during sustained flow, and optionally after every n millilitres for a more
-   responsive sensor (`REPORT_VOLUME_ML`, disabled by default).
+1. The ULP FSM samples the sensor GPIO every 1 ms in deep sleep, counts signal edges,
+   and keeps time by counting its own wakeups.
+2. The main CPU wakes, adds the counted edges to a running total in RTC memory,
+   broadcasts the volume and goes back to sleep. It wakes on any of:
+   - a periodic report while flow continues (`FLOW_PERIOD_MS`),
+   - a final report a few seconds after flow stops (`FLOW_STOP_MS`),
+   - a 15 minute heartbeat that also carries battery voltage and keeps the device
+     available in Home Assistant,
+   - an overflow guard before the 16 bit edge counter could wrap during sustained flow,
+   - optionally after every n millilitres (`REPORT_VOLUME_ML`).
 
 The total survives deep sleep but not power loss or reflashing. That is fine:
 the advertised value is a monotonic counter, and a Home Assistant utility meter
@@ -25,7 +28,8 @@ helper treats a decrease as a meter reset and keeps accumulating.
 ## Configuration
 
 All parameters live in [src/config.h](src/config.h): pulse GPIO, pulses per litre,
-report interval, volume triggered reporting, ULP sampling period and debounce.
+heartbeat interval, flow report timers, volume triggered reporting, battery
+monitoring, ULP sampling period and debounce.
 
 ## Usage
 

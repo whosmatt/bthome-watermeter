@@ -24,13 +24,17 @@ namespace config
     // clean output; raise for bouncy mechanical contacts.
     constexpr uint32_t ULP_DEBOUNCE_SAMPLES = 0;
 
-    // Interval of the periodic report, which also serves as the
-    // availability heartbeat for Home Assistant.
+    // Interval of the periodic report, regardless of flow. Keeps battery voltage updated.
     constexpr uint64_t REPORT_INTERVAL_US = 15ULL * 60 * 1000 * 1000;
 
-    // Additionally report each time this volume has been counted.
-    // 0 disables volume triggered reports.
-    constexpr uint32_t REPORT_VOLUME_ML = 1000;
+    // Additionally report each time this volume has been counted. 0 disables.
+    constexpr uint32_t REPORT_VOLUME_ML = 0;
+
+    // Send a final report this many ms after flow stops. 0 disables.
+    constexpr uint32_t FLOW_STOP_MS = 3000;
+
+    // While flow continues, report every this many ms. 0 disables.
+    constexpr uint32_t FLOW_PERIOD_MS = 5000;
 
     // Wake the CPU before the 16 bit ULP edge counter wraps.
     constexpr uint32_t ULP_EDGE_OVERFLOW_GUARD = 60000;
