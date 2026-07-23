@@ -71,11 +71,19 @@ void ble_deinit(void)
     }
 }
 
-void ble_advertise_volume(uint64_t milliliters)
+void ble_advertise_volume(uint64_t milliliters, uint32_t battery_mv)
 {
     ++s_packet_id;
 
+    // BTHome requires object ids in ascending order: packet id (0x00),
+    // voltage (0x0C), water (0x4F).
     bthome::AdvertisementWithId advertisement(std::string(config::DEVICE_NAME), s_packet_id);
+    if (battery_mv > 0)
+    {
+        advertisement.addMeasurement(bthome::Measurement(
+            bthome::constants::ObjectId::VOLTAGE_PRECISE__ELECTRIC_POTENTIAL_VOLT,
+            static_cast<uint64_t>(battery_mv)));
+    }
     advertisement.addMeasurement(
         bthome::Measurement(bthome::constants::ObjectId::WATER__VOLUME_LITERS, milliliters));
 

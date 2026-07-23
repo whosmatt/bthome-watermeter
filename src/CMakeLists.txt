@@ -2,7 +2,7 @@ FILE(GLOB_RECURSE app_sources ${CMAKE_SOURCE_DIR}/src/*.*)
 
 idf_component_register(SRCS ${app_sources}
                        INCLUDE_DIRS ""
-                       REQUIRES soc nvs_flash ulp)
+                       REQUIRES soc nvs_flash ulp esp_adc)
 
 #
 # ULP support additions to component CMakeLists.txt.

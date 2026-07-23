@@ -1,3 +1,4 @@
+#include "battery.h"
 #include "bluetooth.h"
 #include "config.h"
 #include "esp_attr.h"
@@ -27,8 +28,14 @@ extern "C" void app_main(void)
     ESP_LOGI(TAG, "Wakeup cause %d, total %" PRIu64 " pulses, %" PRIu64 " ml",
              cause, s_total_pulses, total_ml);
 
+    // Battery is only sampled on the periodic and cold boot wakeups, not on
+    // flow triggered ones, to keep those adverts lean.
+    bool const periodic = cause != ESP_SLEEP_WAKEUP_ULP;
+    uint32_t const battery_mv =
+        (config::BATTERY_MONITORING && periodic) ? battery_read_mv() : 0;
+
     ble_init();
-    ble_advertise_volume(total_ml);
+    ble_advertise_volume(total_ml, battery_mv);
     ble_deinit();
 
     ESP_LOGI(TAG, "Entering deep sleep");

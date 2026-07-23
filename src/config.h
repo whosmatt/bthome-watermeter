@@ -2,6 +2,7 @@
 #define _CONFIG_H_
 
 #include "driver/gpio.h"
+#include "hal/adc_types.h"
 
 #include <cstdint>
 
@@ -38,6 +39,16 @@ namespace config
     constexpr uint32_t ADVERTISE_DURATION_MS = 300;
 
     constexpr const char *DEVICE_NAME = "Watermeter";
+
+    // Battery voltage sensing via the onboard divider (R5, R14) on IO34.
+    // Reported only on the periodic wakeup, not on flow triggered ones.
+    constexpr bool BATTERY_MONITORING = true;
+    constexpr adc_channel_t BATTERY_ADC_CHANNEL = ADC_CHANNEL_6; // IO34 = ADC1_CH6
+    // VBAT = measured * NUM / DEN. The divider halves it (1M / 1M).
+    constexpr uint32_t BATTERY_DIVIDER_NUM = 2;
+    constexpr uint32_t BATTERY_DIVIDER_DEN = 1;
+    // Averaged to counter the high impedance of the 1M divider.
+    constexpr uint32_t BATTERY_ADC_SAMPLES = 64;
 
 }
 
