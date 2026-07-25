@@ -31,6 +31,7 @@ namespace config
     constexpr uint32_t REPORT_VOLUME_ML = 0;
 
     // Send a final report this many ms after flow stops. 0 disables.
+    // After the final report, ULP arms the immediate report for the next flow start
     constexpr uint32_t FLOW_STOP_MS = 3000;
 
     // While flow continues, report every this many ms. 0 disables.

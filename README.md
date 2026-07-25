@@ -15,6 +15,7 @@ ESP32-E. Forked from [lipov3cz3k/bthome-watermeter](https://github.com/lipov3cz3
 2. The main CPU wakes, adds the counted edges to a running total in RTC memory,
    broadcasts the volume and goes back to sleep. It wakes on any of:
    - a periodic report while flow continues (`FLOW_PERIOD_MS`),
+   - an immediate report on flow start
    - a final report a few seconds after flow stops (`FLOW_STOP_MS`),
    - a 15 minute heartbeat that also carries battery voltage and keeps the device
      available in Home Assistant,

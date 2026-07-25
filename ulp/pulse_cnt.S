@@ -3,11 +3,13 @@
 
    The program runs every wakeup period (1 ms). It debounces the input,
    counts signal edges, and wakes the SoC when any of these hold:
-     - edge_count reaches edge_count_to_wake_up (volume / overflow guard)
-     - flow has been idle for flow_stop_ticks with unreported pulses
+     - flow starts (first edge after an idle period)
      - flow is ongoing and active_ticks reaches flow_period_ticks
-   Ticks are counted in units of the wakeup period. The wake conditions are
-   evaluated on every tick so the equality tests never miss their target.
+     - flow has been idle for flow_stop_ticks (final report, once)
+     - edge_count reaches edge_count_to_wake_up (volume / overflow guard)
+   Ticks are counted in units of the wakeup period. flow_active tracks the
+   physical flow state and is owned by the ULP; the CPU never clears it, so
+   flow start is detected once per usage rather than once per report.
  */
 
 #include "soc/rtc_cntl_reg.h"
@@ -40,7 +42,7 @@ edge_count_to_wake_up:
 io_number:
 	.long 0
 
-	/* Ticks since the last edge, while pulses are pending. */
+	/* Ticks since the last edge, while flowing. */
 	.global idle_ticks
 idle_ticks:
 	.long 0
@@ -50,9 +52,9 @@ idle_ticks:
 active_ticks:
 	.long 0
 
-	/* Set on an edge, cleared by the CPU after a report. */
-	.global pulse_pending
-pulse_pending:
+	/* 1 while flow is ongoing. Set on flow start, cleared on flow stop. */
+	.global flow_active
+flow_active:
 	.long 0
 
 	/* Wake this many idle ticks after flow stops. 0 disables. */
@@ -142,25 +144,26 @@ edge_detected:
 	add r2, r2, 1
 	st r2, r3, 0
 
-	/* If flow was not pending, anchor the period timer at flow start. */
-	move r3, pulse_pending
-	ld r0, r3, 0
-	jumpr pending_already, 1, ge
-	move r3, active_ticks
-	move r2, 0
-	st r2, r3, 0
-
-pending_already:
 	/* idle_ticks = 0 */
 	move r3, idle_ticks
 	move r2, 0
 	st r2, r3, 0
 
-	/* pulse_pending = 1 */
-	move r3, pulse_pending
+	/* Was flow inactive? Then this edge starts a new flow. */
+	move r3, flow_active
+	ld r0, r3, 0
+	jumpr flow_ongoing, 1, ge
+
+	/* Flow start: mark active, anchor the period timer, wake now. */
+	move r3, flow_active
 	move r2, 1
 	st r2, r3, 0
+	move r3, active_ticks
+	move r2, 0
+	st r2, r3, 0
+	jump wake_up
 
+flow_ongoing:
 	/* Wake if edge_count reached the volume / overflow threshold. */
 	move r3, edge_count
 	ld r2, r3, 0
@@ -172,7 +175,7 @@ pending_already:
 
 	/* Common per tick evaluation of the time based wake conditions. */
 evaluate:
-	move r3, pulse_pending
+	move r3, flow_active
 	ld r0, r3, 0
 	jumpr idle_halt, 1, lt
 
@@ -185,7 +188,7 @@ evaluate:
 	move r3, flow_stop_ticks
 	ld r3, r3, 0
 	sub r3, r0, r3
-	jump wake_up, eq
+	jump flow_stopped, eq
 
 check_period:
 	/* Periodic report while flowing, when enabled. */
@@ -201,3 +204,10 @@ check_period:
 
 idle_halt:
 	halt
+
+flow_stopped:
+	/* Clear flow_active so this fires once and the next edge starts fresh. */
+	move r3, flow_active
+	move r2, 0
+	st r2, r3, 0
+	jump wake_up

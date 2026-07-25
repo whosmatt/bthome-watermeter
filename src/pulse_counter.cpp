@@ -48,7 +48,7 @@ void pulse_counter_start(void)
 
     ulp_idle_ticks = 0;
     ulp_active_ticks = 0;
-    ulp_pulse_pending = 0;
+    ulp_flow_active = 0;
     ulp_flow_stop_ticks = ms_to_ticks(config::FLOW_STOP_MS);
     ulp_flow_period_ticks = ms_to_ticks(config::FLOW_PERIOD_MS);
 
@@ -76,10 +76,9 @@ uint32_t pulse_counter_collect(void)
     // Keep an odd edge for the next collection.
     ulp_edge_count = edges & 1;
 
-    // Clear the pending flag and timers so the next report is timed fresh.
+    // Restart the report timers. flow_active is owned by the ULP and left as is.
     ulp_idle_ticks = 0;
     ulp_active_ticks = 0;
-    ulp_pulse_pending = 0;
 
     return edges / 2;
 }
