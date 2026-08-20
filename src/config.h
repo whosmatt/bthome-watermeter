@@ -45,9 +45,9 @@ namespace config
 
     constexpr const char *DEVICE_NAME = "Watermeter";
 
-    // Battery voltage sensing via the onboard divider (R5, R14) on IO34.
-    // Reported only on the periodic wakeup, not on flow triggered ones.
-    constexpr bool BATTERY_MONITORING = true;
+    // Battery voltage sensing via a divider on IO34. Disabled: the NodeMCU
+    // board has no divider and the meter is USB powered.
+    constexpr bool BATTERY_MONITORING = false;
     constexpr adc_channel_t BATTERY_ADC_CHANNEL = ADC_CHANNEL_6; // IO34 = ADC1_CH6
     // VBAT = measured * NUM / DEN. The divider halves it (1M / 1M).
     constexpr uint32_t BATTERY_DIVIDER_NUM = 2;
